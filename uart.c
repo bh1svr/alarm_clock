@@ -24,6 +24,7 @@ static edma_handle_t g_lpuartRxEdmaHandle;
 static void RingWrite(const uint8_t *p, uint32_t n);
 static status_t RearmRx(void);
 static void RxHandleFull(void);
+static uint32_t NMEA_RxRead(uint8_t *dst, uint32_t max, uint32_t avail);
 
 static void RxHandleIdle(void)
 {
@@ -351,15 +352,30 @@ static void RingWrite(const uint8_t *p, uint32_t n)
     s_wr += n;                          /* 一次性推进：读者永远看不到半写状态 */
 }
 
-/*--------- 主循环侧调用：尽力读出 ---------*/
-uint32_t NMEA_RxRead(uint8_t *dst, uint32_t max)
+void analyze_gps_data()
 {
     uint32_t avail = s_wr - s_rd;
-    if (avail > max) avail = max;
+    if (avail > 0)
+    {
+        uint8_t chunk[256];
+        uint32_t n = NMEA_RxRead(chunk, sizeof(chunk), avail);
+        RxFeed(chunk, n);
+    }
+}
 
+/*--------- 主循环侧调用：尽力读出 ---------*/
+static uint32_t NMEA_RxRead(uint8_t *dst, uint32_t max, uint32_t avail)
+{
+    if (avail > max)
+    {
+        avail = max;
+    }
     uint32_t r    = s_rd & RING_MASK;
     uint32_t head = RING_SIZE - r;
-    if (head > avail) head = avail;
+    if (head > avail)
+    {
+        head = avail;
+    }
     memcpy(dst, &s_ring[r], head);
     memcpy(dst + head, s_ring, avail - head);
     s_rd += avail;

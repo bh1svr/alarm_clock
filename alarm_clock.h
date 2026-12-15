@@ -18,4 +18,10 @@ extern volatile display_mode_t current_disp_mode;
 extern volatile _Bool is_alarm_enabled;
 extern volatile _Bool is_beeping;
 extern volatile uint32_t gps_rand;
+extern volatile uint8_t  digit_editing;
+extern uint8_t alarm_hour;
+extern uint8_t alarm_min;
+extern volatile uint8_t alarm_hour_editing;
+extern volatile uint8_t alarm_min_editing;
+extern volatile uint32_t cycle;
 #endif

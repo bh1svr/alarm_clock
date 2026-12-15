@@ -59,16 +59,13 @@ add_executable(${MCUX_SDK_PROJECT_NAME}
 "${ProjDirPath}/../clock_config.h"
 "${ProjDirPath}/../gps_parser.c"
 "${ProjDirPath}/../pwm.c"
-"${ProjDirPath}/../fsl_pwm.c"
+"${ProjDirPath}/../flash.c"
 "${ProjDirPath}/../alarm_clock.c"
 "${ProjDirPath}/../uart.c"
 "${ProjDirPath}/../led.c"
 "${ProjDirPath}/../switch.c"
 "${ProjDirPath}/../i3c_master_read_sensor_p3t1755.c"
 "${ProjDirPath}/../pin_mux_i3c.c"
-"${ProjDirPath}/../fsl_sbrk.c"
-"${ProjDirPath}/../fsl_syscall_stub.c"
-"${ProjDirPath}/../fsl_memcpy.S"
 )
 
 target_include_directories(${MCUX_SDK_PROJECT_NAME} PRIVATE

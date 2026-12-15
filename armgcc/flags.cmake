@@ -47,7 +47,7 @@ SET(CMAKE_C_FLAGS_RELEASE " \
     ${CMAKE_C_FLAGS_RELEASE} \
     -DCPU_MCXA156VLL \
     -DMCUXPRESSO_SDK \
-    -Os \
+    -O2 \
     -mcpu=cortex-m33 \
     -Wall \
     -fno-common \

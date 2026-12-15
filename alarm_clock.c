@@ -1,4 +1,5 @@
 #include "alarm_clock.h"
+#include "flash.h"
 #include "fsl_lpuart.h"
 #include "fsl_debug_console.h"
 #include "fsl_pwm.h"
@@ -23,21 +24,25 @@
 #define BEEP_ON()            PWM_StartTimer(FLEXPWM0, kPWM_Control_Module_0);
 #define BEEP_OFF()           PWM_StopTimer(FLEXPWM0, kPWM_Control_Module_0);
 
-const static uint8_t alarm_hour = 6;
-const static uint8_t alarm_min = 30;
+uint8_t alarm_hour;
+uint8_t alarm_min;
 
 extern int pwm_main(void);
 
-// 全局状态变量
+volatile uint8_t alarm_hour_editing;
+volatile  uint8_t alarm_min_editing;
+volatile uint32_t cycle;
 volatile display_mode_t current_disp_mode = DEFAULT_DISP_MODE;
-volatile _Bool is_alarm_enabled = true;
-volatile _Bool is_beeping = false;
+volatile _Bool is_alarm_enabled;
+volatile _Bool is_beeping;
 volatile uint32_t gps_rand;
+volatile uint8_t digit_editing;
 
 static void display_time(uint8_t *time_to_show);
 static void display_date(uint8_t *to_show);
 static void display_min_temp(uint8_t *time_to_show);
 static void display_alarm(uint8_t *to_show);
+static void save_alarm(void);
 
 void display_random(uint8_t *to_show)
 {
@@ -110,13 +115,62 @@ static void update_display()
 
 static void display_alarm(uint8_t *to_show)
 {
+    _Bool blink_off = (cycle++ & 0xFFFF) < 0x8000 ? true : false;
+
     to_show[0] = BLANK;
-    to_show[1] = alarm_hour / 10;
-    to_show[2] = alarm_hour % 10;
+
+    if ((digit_editing == 1) && blink_off)
+    {
+        to_show[1] = BLANK;
+    }
+    else if (digit_editing == 1)
+    {
+        to_show[1] = alarm_hour_editing / 10;
+    }
+    else
+    {
+        to_show[1] = alarm_hour / 10;
+    }
+
+    if ((digit_editing == 2) && blink_off)
+    {
+        to_show[2] = BLANK;
+    }
+    else if (digit_editing == 2)
+    {
+        to_show[2] = alarm_hour_editing % 10;
+    }
+    else
+    {
+        to_show[2] = alarm_hour % 10;
+    }
     to_show[3] = BLANK;
     to_show[4] = BLANK;
-    to_show[5] = alarm_min / 10;
-    to_show[6] = alarm_min % 10;
+    
+    if ((digit_editing == 3) && blink_off)
+    {
+        to_show[5] = BLANK;
+    }
+    else if (digit_editing == 3)
+    {
+        to_show[5] = alarm_min_editing / 10;
+    }
+    else
+    {
+        to_show[5] = alarm_min / 10;
+    }
+    if ((digit_editing == 4) && blink_off)
+    {
+        to_show[6] = BLANK;
+    }
+    else if (digit_editing == 4)
+    {
+        to_show[6] = alarm_min_editing % 10;
+    }
+    else
+    {
+        to_show[6] = alarm_min % 10;
+    }
     to_show[7] = BLANK;
 }
 
@@ -321,19 +375,13 @@ int main(void)
     self_test();
     init_led();
     init_i3c_p3t1755();
-
-    uint32_t cycle = 0;
+    restore_alarm(&alarm_hour, &alarm_min);
     uint8_t  prev_second = 60;
     display_mode_t last_disp_mode = DISP_MAX;
     for (;;)
     {
         /*收到GPS数据，解析并判断闹钟*/
-        uint8_t chunk[256];
-        uint32_t n = NMEA_RxRead(chunk, sizeof(chunk));
-        if (n > 0)
-        {
-            RxFeed(chunk, n);
-        }
+        analyze_gps_data();
         if (current_local_time.second != prev_second)
         {
             update_display();
@@ -341,7 +389,7 @@ int main(void)
             read_temp();
             prev_second = current_local_time.second;
         }
-        if (last_disp_mode != current_disp_mode)
+        if ((last_disp_mode != current_disp_mode) || (digit_editing))    /*当前正在编辑闹钟，就要不停刷新LED,以实现字符快速闪烁*/
         {
             update_display(); 
             last_disp_mode = current_disp_mode;
@@ -372,5 +420,24 @@ int main(void)
         {
             BEEP_OFF();
         }
-    }
+
+        if (digit_editing > 4)
+        {
+            save_alarm();
+            digit_editing = 0;
+        }
+    }    /*for (;;)*/
+}
+
+static void save_alarm()
+{
+   if ((alarm_hour != alarm_hour_editing) || (alarm_min != alarm_min_editing))
+   {
+       alarm_hour = alarm_hour_editing;
+       alarm_min = alarm_min_editing;
+       uint8_t to_write[2 * sizeof(alarm_hour)];
+       to_write[0] = alarm_hour;
+       to_write[1] = alarm_min;
+       Save_data_To_Flash(to_write, sizeof(to_write));
+   }
 }

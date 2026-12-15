@@ -2,3 +2,4 @@
 armgcc/CMake*
 armgcc/Makefile
 armgcc/build_log.txt
+armgcc/output.map

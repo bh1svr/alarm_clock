@@ -1,9 +1,8 @@
-#include "fsl_debug_console.h"
 #include "pin_mux.h"
 #include "clock_config.h"
 #include "board.h"
-#include "fsl_pwm.h"
 #include "fsl_device_registers.h"
+#include "fsl_pwm.h"
 /*******************************************************************************
  * Definitions
  ******************************************************************************/
@@ -71,7 +70,6 @@ int pwm_main(void)
     /* Initialize submodule 0 */
     if (PWM_Init(BOARD_PWM_BASEADDR, kPWM_Module_0, &pwmConfig) == kStatus_Fail)
     {
-        PRINTF("PWM initialization failed\n");
         return 1;
     }
 
@@ -81,15 +79,13 @@ int pwm_main(void)
     pwmConfig.initializationControl = kPWM_Initialize_MasterSync;
     if (PWM_Init(BOARD_PWM_BASEADDR, kPWM_Module_1, &pwmConfig) == kStatus_Fail)
     {
-        PRINTF("PWM initialization failed\n");
-        return 1;
+        return 2;
     }
 
     /* Initialize submodule 2 the same way as submodule 1 */
     if (PWM_Init(BOARD_PWM_BASEADDR, kPWM_Module_2, &pwmConfig) == kStatus_Fail)
     {
-        PRINTF("PWM initialization failed\n");
-        return 1;
+        return 3;
     }
 
     PWM_FaultDefaultConfig(&faultConfig);
