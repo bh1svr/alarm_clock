@@ -38,6 +38,7 @@ volatile _Bool is_beeping;
 volatile uint32_t gps_rand;
 volatile uint8_t digit_editing;
 
+static _Bool is_alarm_triggered = false;
 static void display_time(uint8_t *time_to_show);
 static void display_date(uint8_t *to_show);
 static void display_min_temp(uint8_t *time_to_show);
@@ -247,7 +248,6 @@ static void display_time(uint8_t *time_to_show)
 
 static void alarm_clock_check()
 {
-    static _Bool is_alarm_triggered = false;
     // 当达到闹钟时间时
     if (current_local_time.hour == alarm_hour && current_local_time.minute == alarm_min)
     {       
@@ -263,8 +263,8 @@ static void alarm_clock_check()
         current_disp_mode = DEFAULT_DISP_MODE;
     }
     /*每天凌晨1:30及工作日7:30关闭LED*/
-    else if (  (current_local_time.hour == 1 && current_local_time.minute == 30 && current_local_time.second == 0)
-            ||   ((current_local_time.hour == 7 && current_local_time.minute == 30 && current_local_time.second == 0)
+    else if (  (current_local_time.hour == 1 && current_local_time.minute == 29 && current_local_time.second == 0)
+            ||   ((current_local_time.hour == 7 && current_local_time.minute == 29 && current_local_time.second == 0)
               && (current_local_time.weekday >= 1 && current_local_time.weekday <= 5)
                  )
             )
@@ -308,7 +308,7 @@ static void self_test()
 {
     LED_RED_ON();
     BEEP_ON();
-    SDK_DelayAtLeastUs(1e6, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+    SDK_DelayAtLeastUs(1e5, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
     BEEP_OFF();
     LED_RED_OFF();
 }
@@ -373,9 +373,15 @@ int main(void)
 
     pwm_main();
     self_test();
-    init_led();
     init_i3c_p3t1755();
     restore_alarm(&alarm_hour, &alarm_min);
+    if ((current_local_time.hour > alarm_hour) 
+        || ((current_local_time.hour == alarm_hour) && (current_local_time.minute > alarm_min)))
+    {
+        is_alarm_triggered = true;
+    }
+    SDK_DelayAtLeastUs(1e6, SDK_DEVICE_MAXIMUM_CPU_CLOCK_FREQUENCY);
+    init_led();
     uint8_t  prev_second = 60;
     display_mode_t last_disp_mode = DISP_MAX;
     for (;;)

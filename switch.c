@@ -24,6 +24,34 @@ void BOARD_SW2_IRQ_HANDLER(void)
                 alarm_hour_editing = alarm_hour;
                 alarm_min_editing  = alarm_min;
                 break;
+            case 1:
+                alarm_hour_editing += 10;
+                if (alarm_hour_editing >= 30)
+                {
+                    alarm_hour_editing -= 30;
+                }
+                break;
+            case 2:
+                alarm_hour_editing++;
+                if (alarm_hour_editing >= 24)
+                {
+                    alarm_hour_editing = 20;
+                }
+                break;
+            case 3:
+                alarm_min_editing += 10;
+                if (alarm_hour_editing >= 60)
+                {
+                    alarm_hour_editing -= 60;
+                }
+                break;
+            case 4:
+                alarm_min_editing++;
+                if (alarm_hour_editing >= 60)
+                {
+                    alarm_hour_editing = 50;
+                }
+                break;
         }
     }
     SDK_ISR_EXIT_BARRIER;
