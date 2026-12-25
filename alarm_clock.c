@@ -7,14 +7,16 @@
 #include "gps_parser.h"
 #include "i3c_master_read_sensor_p3t1755.h"
 #include "led.h"
-#include "pin_mux.h"
 #include "pwm.h"
 #include <stdbool.h>
+#include "switch.h"
 #include "uart.h"
 /* P0_2  LPUART0_RX
  * P0_3  LPUART0_TX
+ * P1_7  SW2
  * P1_14 LED_DIN
  * P3_1  LED_CS
+ * P3_12 LED_RED
  * P3_20 LPUART1_RX
  * P3_21 LPUART1_TX
  * P3_31 LED_CLK*/
@@ -344,7 +346,7 @@ void init_clock_reset()
 int main(void)
 {
     init_clock_reset();
-    BOARD_InitPins();
+    init_pin_switch();
     BOARD_InitBootClocks();
     init_lpuart0();
     init_lpuart1();

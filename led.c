@@ -52,6 +52,41 @@ void disable_led()
     }
 }
 
+static void init_pins_3colorsLED()
+{
+    gpio_pin_config_t gpio3_pin63_config = {
+        .pinDirection = kGPIO_DigitalOutput,
+        .outputLogic = 0U
+    };
+    /* Initialize GPIO functionality on pin PIO3_12 (pin 63)  */
+    GPIO_PinInit(GPIO3, 12U, &gpio3_pin63_config);
+
+    const port_pin_config_t port3_12_pin63_config = {/* Internal pull-up/down resistor is disabled */
+                                                     kPORT_PullDisable,
+                                                     /* Low internal pull resistor value is selected. */
+                                                     kPORT_LowPullResistor,
+                                                     /* Fast slew rate is configured */
+                                                     kPORT_FastSlewRate,
+                                                     /* Passive input filter is disabled */
+                                                     kPORT_PassiveFilterDisable,
+                                                     /* Open drain output is disabled */
+                                                     kPORT_OpenDrainDisable,
+                                                     /* Low drive strength is configured */
+                                                     kPORT_LowDriveStrength,
+                                                     /* Normal drive strength is configured */
+                                                     kPORT_NormalDriveStrength,
+                                                     /* Pin is configured as P3_12 */
+                                                     kPORT_MuxAlt0,
+                                                     /* Digital input enabled */
+                                                     kPORT_InputBufferEnable,
+                                                     /* Digital input is not inverted */
+                                                     kPORT_InputNormal,
+                                                     /* Pin Control Register fields [15:0] are not locked */
+                                                     kPORT_UnlockRegister};
+    /* PORT3_12 (pin 63) is configured as P3_12 */
+    PORT_SetPinConfig(PORT3, 12U, &port3_12_pin63_config);
+}
+
 static void init_pins_led()
 {
         gpio_pin_config_t gpio_led_config = {
@@ -151,6 +186,7 @@ void Init_MAX7219(void)
 
 void init_led(void)
 {
+    init_pins_3colorsLED();
     init_pins_led();
     Init_MAX7219();
     Write_Max7219(0x0f, 0x00);       //显示测试：1；测试结束，正常显示：0

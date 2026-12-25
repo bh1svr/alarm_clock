@@ -2,7 +2,6 @@
 #include "fsl_p3t1755.h"
 #include "fsl_i3c.h"
 #include "i3c.h"
-#include "pin_mux.h"
 #include "clock_config.h"
 #include "board.h"
 
